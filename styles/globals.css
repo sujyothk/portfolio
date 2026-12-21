@@ -207,6 +207,15 @@ a { color: inherit; }
 .aboutEye .eye { display: block; width: 100%; }
 .about h1 { max-width: 16ch; margin: 0 0 24px; font: min(7.4vw, 68px)/1.1 Anisette, sans-serif; text-transform: uppercase; color: var(--pink); }
 .about p { max-width: 58ch; margin: 0 0 16px; }
+.about section { width: 100%; margin-top: 72px; }
+.about h2 { margin: 0 0 24px; font: 28px/1.2 Anisette, sans-serif; letter-spacing: 1px; text-transform: uppercase; color: var(--pink); }
+.about h3 { margin: 0 0 4px; font: 18px/1.4 Brandon, sans-serif; letter-spacing: 1px; }
+.about .where { color: #b9c4dc; }
+.entry + .entry { margin-top: 40px; }
+.about dl { max-width: 70ch; margin: 0; }
+.about dl div { margin-bottom: 16px; }
+.about dt { font: 15px/1.6 Brandon, sans-serif; letter-spacing: 1px; }
+.about dd { margin: 0; }
 
 /* Intro */
 .splash {
