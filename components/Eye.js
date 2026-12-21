@@ -1,95 +1,49 @@
-class Eye extends React.Component {
-  constructor(props) {
-    super(props);
+import { useEffect, useId, useState } from 'react';
 
-    this.openOutline = "M 0 300 Q 400 0 700 300 Q 250 400 0 300 Z";
-    this.closedOutline = "M 0 300 Q 400 150 700 300 Q 400 150 0 300 Z";
+const OPEN = 'M 0 300 Q 400 0 700 300 Q 250 400 0 300 Z';
+const CLOSED = 'M 0 300 Q 400 150 700 300 Q 400 150 0 300 Z';
+const between = (min, max) => min + Math.random() * (max - min);
 
-    this.state = {
-      eyePosX: 350,
-      eyePosY: 350,
-      eyeOutline: this.closedOutline, // initially closed
-    }
-  }
+// Rover: opens when shown, then blinks and looks around
+export default function Eye({ active = true }) {
+  const clipId = useId();
+  const [open, setOpen] = useState(false);
+  const [iris, setIris] = useState({ x: 350, y: 300 });
 
-  componentDidMount() {
-    // for first open
-    this.firstOpener = setTimeout(() => this.setState({
-      eyeOutline: this.openOutline // open eyes
-    }), 400);
+  useEffect(() => {
+    if (!active) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const opener = setTimeout(() => setOpen(true), still ? 0 : 400);
+    if (still) return () => clearTimeout(opener);
 
-    // for eye movement
-    this.mover = setInterval(() => this.setState({
-      eyePosX: this.getRandX(),
-      eyePosY: this.getRandY()
-    }), 3000 + Math.random() * 4000);
-
-    // for blinking
-    this.blinker = setInterval(() => {
-      if (!this.state.keepClosed) {
-        this.setState({
-          eyeOutline: this.closedOutline // close eyes
-        });
-
-        setTimeout(() => this.setState({
-          eyeOutline: this.openOutline // open eyes
-        }), 600);
-      }
-    }, 7000 + Math.random() * 4000);
-  }
-
-  componentWillUnmount() {
-    clearTimeout(this.firstOpener);
-    clearInterval(this.mover);
-    clearInterval(this.blinker);
-
-    this.setState({ eyeOutline: this.closedOutline }); // close eyes
-  }
-
-  getRandX = () => {
-    const minX = 200;
-    const maxX = 500;
-    return (minX + Math.random() * (maxX - minX));
-  }
-
-  getRandY = () => {
-    const minY = 250;
-    const maxY = 350;
-    return (minY + Math.random() * (maxY - minY));
-  }
-
-  render() {
-    return (
-      <svg viewBox="0 140 700 230">
-        <defs>
-          <clipPath id="eye">
-            <path d={this.props.keepClosed ? this.closedOutline : this.state.eyeOutline} />
-          </clipPath>
-        </defs>
-        <g id="eyeBall">
-          <rect width="700" height="400" fill="#ffccf7" />
-          <circle cx={this.state.eyePosX} cy={this.state.eyePosY} r="110" fill="#5454ff" />
-        </g>
-        <style jsx>{`
-          svg path {
-            transition: 0.3s;
-          }
-
-          svg:hover path {
-            d: path("M0,300 Q400,150,700,300 Q400,150,0,300 Z");
-          }
-
-          svg circle {
-            transition: 3s;
-          }
-
-          #eyeBall {
-            clip-path: url(#eye);
-          }
-        `}</style>
-      </svg>
+    let reopener;
+    const mover = setInterval(
+      () => setIris({ x: between(200, 500), y: between(250, 350) }),
+      between(3000, 5000)
     );
-  }
-}
+    const blinker = setInterval(() => {
+      setOpen(false);
+      reopener = setTimeout(() => setOpen(true), 350);
+    }, between(6000, 9000));
 
-export default Eye;
+    return () => {
+      clearTimeout(opener);
+      clearTimeout(reopener);
+      clearInterval(mover);
+      clearInterval(blinker);
+      setOpen(false);
+    };
+  }, [active]);
+
+  return (
+    <svg className="eye" viewBox="0 140 700 230" aria-hidden="true">
+      <clipPath id={clipId}>
+        <path d={open ? OPEN : CLOSED} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        <rect width="700" height="400" fill="#ffccf7" />
+        <circle r="110" fill="#5454ff" style={{ transform: `translate(${iris.x}px, ${iris.y}px)` }} />
+      </g>
+    </svg>
+  );
+}

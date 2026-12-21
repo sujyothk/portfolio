@@ -1,10 +1,10 @@
 import Header from './Header';
 
-const Layout = props => (
-  <div className="layout" >
-    <Header isDark={props.isDark} />
-    {props.children}
-  </div>
-);
-
-export default Layout;
+export default function Layout({ children, ink }) {
+  return (
+    <>
+      <Header ink={ink} />
+      <main>{children}</main>
+    </>
+  );
+}
